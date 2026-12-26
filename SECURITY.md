@@ -2,14 +2,14 @@
 
 ## Supported Versions
 
-The latest commit on the main branch of **Project Hydra AI Crypto Grid Trading Engine** receives active security updates.
+The latest commit on the main branch of **Hydra Quant Engine** receives active security updates.
 
 ## Reporting a Vulnerability
 
 Please **do not** disclose security vulnerabilities, exposed credentials, or privacy issues in public GitHub issues.
 
 Instead, report them privately via **GitHub Security Advisories**:
-- https://github.com/hafizbasem/project-hydra-trading-bot/security/advisories/new
+- https://github.com/hafizbasem/hydra-quant-engine/security/advisories/new
 
 Include:
 1. A concise description of the issue and potential impact.

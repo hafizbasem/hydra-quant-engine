@@ -1,64 +1,82 @@
 <div align="center">
 
-# Project Hydra — AI-Assisted Crypto Grid Trading Engine
+# Hydra Quant Engine v2.0
 
-**Modular Python algorithmic market-analysis and grid trading framework integrating Binance API (Testnet-first), CoinMarketCap telemetry, and AI market-sentiment pipelines.**
+**Zero-dependency Python 3.12+ quantitative grid & algorithmic trading framework featuring 4 grid strategies, 9 pure-Python technical indicators, institutional drawdown circuit breakers, deterministic backtesting, SVG HTML tearsheets, CLI, Docker & live local Strategy Lab.**
 
-[![CI Syntax & Security](https://github.com/hafizbasem/project-hydra-trading-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/hafizbasem/project-hydra-trading-bot/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Binance Testnet Ready](https://img.shields.io/badge/Mode-Testnet_First-F0B90B?style=for-the-badge&logo=binance&logoColor=black)](#quick-start)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+[![CI Pytest & Ruff](https://github.com/hafizbasem/hydra-quant-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/hafizbasem/hydra-quant-engine/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Zero Runtime Deps](https://img.shields.io/badge/Runtime_Deps-0_(Pure_Stdlib)-22C55E?style=for-the-badge)](#architecture)
+[![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F97316?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-> **Financial & Risk Disclaimer:** This repository is provided strictly for **educational, research, and Binance Testnet experimentation purposes**. Cryptocurrency trading carries substantial risk of financial loss. Never deploy live capital without independent auditing, risk caps, and thorough paper/testnet validation.
+> **Risk Disclaimer:** Provided strictly for quantitative research, deterministic backtesting, and Binance Testnet experimentation. Never deploy live capital without independent risk auditing.
 
 ---
 
-## Overview
+## Core Capabilities
 
-**Project Hydra** is a modular Python trading and market-analytics toolkit designed around strict separation between exchange connectivity (`core/binance_client.py`), configuration validation (`config.py`), market/reversal scanning (`coinmarketcap_analyzer_fixed.py`), and AI-assisted signal synthesis.
-
-### Key Capabilities
-
-| Module | Purpose |
+| Module | What It Does |
 | :--- | :--- |
-| **Grid Strategy Engine (`core/binance_client.py`)** | Automated grid order management with Fibonacci/linear spacing, take-profit, and stop-loss risk rules |
-| **Market & Reversal Scanner** | CoinMarketCap volume/momentum/reversal scoring and technical indicator evaluation |
-| **AI Market Analysis** | Pluggable LLM market-brief integration via environment-configured API keys (`XAI_API_KEY`, `GEMINI_API_KEY`) |
-| **Testnet-First Architecture** | Safe sandbox testing against Binance Testnet before any live deployment |
-| **Pydantic Typed Config (`config.py`)** | SecretStr-wrapped credentials loaded strictly from `.env` — zero hardcoded secrets |
+| **`hydra_quant.strategies`** | **4 Algorithmic Grid Engines:** `ArithmeticGridStrategy`, `GeometricGridStrategy`, `FibonacciGridStrategy`, and `VolatilityAdaptiveGridStrategy` (ATR-calibrated band width) |
+| **`hydra_quant.indicators`** | **Pure-Python Indicator Suite:** `SMA`, `EMA`, `RSI(14)`, `MACD`, `Bollinger Bands`, `ATR`, `VWAP`, and annualized `realized_volatility` |
+| **`hydra_quant.risk`** | **Institutional `RiskManager`:** Max Drawdown circuit breaker, portfolio exposure cap, slippage (bps) & maker/taker fee model, plus Half-Kelly position sizing |
+| **`hydra_quant.backtest`** | **Deterministic Event-Driven `BacktestEngine`:** CSV OHLCV loader + synthetic regime generator (`mean_reverting`, `trending`, `volatile`) computing **Sharpe, Sortino, Max Drawdown, Win Rate, Profit Factor, and Equity Curve** |
+| **`hydra_quant.ai_signals`** | **Market Regime Classifier:** Diagnoses `RANGE_BOUND`, `UPTREND_MOMENTUM`, `OVERSOLD_PULLBACK`, or `HIGH_VOLATILITY` and recommends the optimal grid topology |
+| **`hydra_quant.reporting`** | **Standalone SVG HTML Tearsheet & JSON Exporter:** Zero-dependency dark-mode tearsheet with embedded SVG equity curve and trade ledger |
+| **`hydra_quant.dashboard`** | **Built-in Strategy Lab Web UI:** Local HTTP server comparing all 4 strategies live on an interactive HTML5 Canvas equity chart |
 
 ---
 
 ## Quick Start
 
 ```bash
-git clone https://github.com/hafizbasem/project-hydra-trading-bot.git
-cd project-hydra-trading-bot
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
+git clone https://github.com/hafizbasem/hydra-quant-engine.git
+cd hydra-quant-engine
+pip install -e ".[dev]"
 ```
 
-Edit `.env` with your **Binance Testnet** and AI API keys:
+### Run CLI Commands
 
-```env
-BINANCE_API_KEY=your_binance_testnet_api_key
-BINANCE_API_SECRET=your_binance_testnet_api_secret
-BINANCE_TESTNET=true
-XAI_API_KEY=your_xai_api_key
-GEMINI_API_KEY=your_gemini_api_key
+```bash
+# 1. Classify market regime and recommend a strategy
+hydra-quant scan --regime volatile --bars 240
+
+# 2. Compare all 4 grid strategies side-by-side
+hydra-quant compare --regime mean_reverting --capital 10000
+
+# 3. Run backtest and export interactive HTML tearsheet + JSON metrics
+hydra-quant backtest --strategy volatility_adaptive --out ./reports
+
+# 4. Launch the interactive local Strategy Lab dashboard
+hydra-quant dashboard --port 8088
+```
+
+### Docker
+
+```bash
+docker compose up --build
+# Visit http://localhost:8088
+```
+
+---
+
+## Testing & Linting
+
+```bash
+ruff check src tests
+pytest -v
 ```
 
 ---
 
 ## Contributing & Security
 
-- **Never commit `.env`, API keys, or exchange logs.**
+- Never commit `.env`, exchange keys, or live trading logs.
 - See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md).
 
 ## License

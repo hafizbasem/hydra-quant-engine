@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability Report
-    url: https://github.com/hafizbasem/project-hydra-trading-bot/security/advisories/new
+    url: https://github.com/hafizbasem/hydra-quant-engine/security/advisories/new
     about: Privately report security or privacy concerns

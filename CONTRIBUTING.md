@@ -1,6 +1,6 @@
-# Contributing to Project Hydra AI Crypto Grid Trading Engine
+# Contributing to Hydra Quant Engine
 
-Thank you for your interest in improving **Project Hydra AI Crypto Grid Trading Engine**! Contributions, bug reports, documentation enhancements, and pull requests are welcome.
+Thank you for your interest in improving **Hydra Quant Engine**! Contributions, bug reports, documentation enhancements, and pull requests are welcome.
 
 ## How to Contribute
 

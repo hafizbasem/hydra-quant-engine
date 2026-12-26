@@ -1,87 +1,15 @@
-# Hydra Bot - Git Ignore File
-# ============================
-
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
+.venv/
+venv/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
+build/
 *.egg-info/
-.installed.cfg
-*.egg
-
-# Environment Variables
+.pytest_cache/
+.ruff_cache/
 .env
 .env.local
-.env.*.local
-
-# Logs
-*.log
-logs/*.log
-*.log.*
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS Files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Temporary files
-*.tmp
-*.temp
-*.bak
-*.backup
-
-# Trading Data
-data/*.json
-data/*.csv
-backups/
+reports/
+logs/
 *.db
 *.sqlite
-
-# API Keys (Safety)
-*api_key*
-*secret_key*
-config_local.py
-
-# Test files
-test_*.py
-*_test.py
-tests/
-
-# Documentation drafts
-*.draft.md
-*.temp.md
-
-# Cache and compiled files
-node_modules/
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Generated files
-FINAL_SUMMARY.md
-REPAIR_REPORT.md 

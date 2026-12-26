@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We as members, contributors, and leaders pledge to make participation in **Project Hydra AI Crypto Grid Trading Engine** a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
+We as members, contributors, and leaders pledge to make participation in **Hydra Quant Engine** a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
 
 ## Our Standards
 
@@ -21,7 +21,7 @@ Examples of unacceptable behavior include:
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported through GitHub Security Advisories or by opening a private maintainer report on https://github.com/hafizbasem/project-hydra-trading-bot.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported through GitHub Security Advisories or by opening a private maintainer report on https://github.com/hafizbasem/hydra-quant-engine.
 
 ## Attribution
 
