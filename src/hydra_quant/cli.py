@@ -19,6 +19,7 @@ from hydra_quant.optimizer import walk_forward_optimize
 from hydra_quant.portfolio import compute_risk_parity_portfolio
 from hydra_quant.reporting import export_tearsheet
 from hydra_quant.strategies import STRATEGY_REGISTRY
+from hydra_quant.stress import run_stress_suite
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,6 +61,10 @@ def main(argv: list[str] | None = None) -> int:
     p_port = sub.add_parser("portfolio", help="Compute multi-asset inverse-volatility risk-parity weights")
     p_port.add_argument("--bars", type=int, default=240)
 
+    p_stress = sub.add_parser("stress", help="Run 4 historical crisis stress scenarios (Flash Crash, Bear Winter, Vol Shock, Chop)")
+    p_stress.add_argument("--strategy", choices=list(STRATEGY_REGISTRY.keys()), default="volatility_adaptive")
+    p_stress.add_argument("--bars", type=int, default=240)
+
     p_dash = sub.add_parser("dashboard", help="Launch local interactive Strategy Lab web dashboard")
     p_dash.add_argument("--host", default="127.0.0.1")
     p_dash.add_argument("--port", type=int, default=8088)
@@ -96,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
         }
         alloc = compute_risk_parity_portfolio(assets)
         print(json.dumps(asdict(alloc), indent=2))
+        return 0
+
+    if args.cmd == "stress":
+        suite = run_stress_suite(strategy=args.strategy, bars=args.bars)
+        print(json.dumps({"strategy": args.strategy, "scenarios": [asdict(s) for s in suite]}, indent=2))
         return 0
 
     if args.cmd == "compare":

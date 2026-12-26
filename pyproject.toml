@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hydra-quant-engine"
-version = "2.0.0"
+version = "3.0.0"
 description = "Modular Python 3.12+ quantitative grid & algorithmic trading engine with backtesting, risk circuit breakers, HTML tearsheets, CLI, and Binance Testnet integration"
 readme = "README.md"
 license = { text = "MIT" }

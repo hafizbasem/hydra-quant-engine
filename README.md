@@ -4,8 +4,9 @@
 
 <br />
 
+[![Live Quant Lab](https://img.shields.io/badge/Live_Quant_Lab-GitHub_Pages-10B981?style=for-the-badge&logo=githubpages&logoColor=white)](https://hafizbasem.github.io/hydra-quant-engine/)
 [![CI Pytest & Ruff](https://github.com/hafizbasem/hydra-quant-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/hafizbasem/hydra-quant-engine/actions/workflows/ci.yml)
-[![Release v2.5.0](https://img.shields.io/badge/Release-v2.5.0-F97316?style=for-the-badge)](https://github.com/hafizbasem/hydra-quant-engine/releases/latest)
+[![Release v3.0.0](https://img.shields.io/badge/Release-v3.0.0-F97316?style=for-the-badge)](https://github.com/hafizbasem/hydra-quant-engine/releases/latest)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Zero Runtime Deps](https://img.shields.io/badge/Runtime_Deps-0_(Pure_Stdlib)-22C55E?style=for-the-badge)](docs/ARCHITECTURE.md)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)

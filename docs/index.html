@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Hydra Quant Engine v3.0 — Live Interactive Browser Quant Lab</title>
+<style>
+  :root { --bg:#050811; --card:rgba(15,23,42,0.78); --border:rgba(148,163,184,0.2); --text:#f8fafc; --muted:#94a3b8; --green:#10b981; --cyan:#38bdf8; --orange:#f97316; --purple:#c084fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(circle at 12% 10%,rgba(16,185,129,0.16),transparent 42%),radial-gradient(circle at 88% 84%,rgba(56,189,248,0.16),transparent 44%),var(--bg); color:var(--text); font-family:Inter,"Segoe UI",system-ui,sans-serif; min-height:100vh; }
+  .wrap { max-width:1140px; margin:0 auto; padding:28px 20px 60px; }
+  .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--border); padding-bottom:18px; }
+  .pill { display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-family:ui-monospace,Consolas,monospace; font-size:11.5px; font-weight:700; }
+  h1 { margin:12px 0 6px; font-size:clamp(1.8rem,4vw,2.6rem); letter-spacing:-0.03em; }
+  .muted { color:var(--muted); font-size:14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0; }
+  select, button { font-family:inherit; border-radius:10px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+  select { background:#020617; color:var(--text); border:1px solid var(--border); }
+  button.primary { background:linear-gradient(135deg,var(--green),var(--cyan)); color:#050811; border:none; }
+  canvas { width:100%; height:290px; background:#020617; border-radius:16px; border:1px solid var(--border); display:block; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:15px; padding:16px; backdrop-filter:blur(12px); }
+  .card h3 { margin:0 0 8px; font-size:14.5px; }
+  .kv { display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0; border-bottom:1px solid rgba(148,163,184,0.1); }
+  a.gh { color:#e0f2fe; text-decoration:none; border:1px solid var(--border); padding:8px 14px; border-radius:10px; font-size:13px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="pill">PYTHON 3.12+ · ZERO RUNTIME DEPS · QUANT ENGINE v3.0.0</span>
+      <h1>Hydra Quant Engine — Interactive Strategy &amp; Crisis Stress Lab</h1>
+      <p class="muted">Live browser simulator benchmarking 4 Grid Topologies, Bootstrap Monte Carlo VaR 95% / CVaR 95%, and Flash Crash Stress Tests.</p>
+    </div>
+    <a class="gh" href="https://github.com/hafizbasem/hydra-quant-engine" target="_blank" rel="noopener">GitHub Repo ↗</a>
+  </div>
+
+  <div class="bar">
+    <select id="scenario">
+      <option value="mean_reverting">Mean-Reverting Market</option>
+      <option value="trending">Bullish Trending Market</option>
+      <option value="volatile">High-Volatility Shock (3x ATR)</option>
+      <option value="flash_crash">Crisis Stress: -28% Flash Crash</option>
+    </select>
+    <select id="grids">
+      <option value="8">8 Grid Levels</option>
+      <option value="12" selected>12 Grid Levels</option>
+      <option value="18">18 Grid Levels</option>
+    </select>
+    <button class="primary" onclick="runLab()">Run 4-Strategy Simulation + Monte Carlo VaR</button>
+  </div>
+
+  <canvas id="eqCanvas" width="1100" height="290"></canvas>
+  <div id="kpiGrid" class="grid"></div>
+  <div id="mcBox" class="card" style="margin-top:16px;"></div>
+</div>
+
+<script>
+function seededRng(seed){ let s = seed % 2147483647; return ()=>{ s = s * 16807 % 2147483647; return (s-1)/2147483646; }; }
+function gauss(r){ return Math.sqrt(-2*Math.log(Math.max(1e-9,r()))) * Math.cos(2*Math.PI*r()); }
+
+function genPrices(scenario, bars=240){
+  const r = seededRng(scenario.length * 137 + 42);
+  let p = 65000, anchor = 65000;
+  const out = [];
+  for(let i=0;i<bars;i++){
+    let ret = 0;
+    if(scenario==='trending') ret = 0.0007 + gauss(r)*0.011;
+    else if(scenario==='volatile') ret = 0.016*Math.sin(i/3.5) + gauss(r)*0.025;
+    else if(scenario==='flash_crash') ret = (i>=80&&i<96 ? -0.022 : (i>=96&&i<118 ? 0.011 : 0.0002)) + gauss(r)*0.012;
+    else ret = 0.08*Math.log(anchor/p) + 0.004*Math.sin(i/7.5) + gauss(r)*0.013;
+    p = Math.max(5000, p * Math.exp(ret));
+    out.push(p);
+  }
+  return out;
+}
+
+function simStrategy(prices, name, grids, color){
+  const cap = 10000, low = prices[0]*0.86, high = prices[0]*1.14;
+  const lvls = [];
+  for(let i=0;i<grids;i++){
+    const f = i/(grids-1);
+    const px = name==='geometric' ? low*Math.pow(high/low,f) : name==='fibonacci' ? low+(high-low)*Math.pow(f,1.18) : name==='volatility_adaptive' ? low*0.95+((high*1.05)-(low*0.95))*f : low+(high-low)*f;
+    lvls.push(px);
+  }
+  let cash = cap, peak = cap, maxDD = 0, trades = 0, wins = 0, halted = false;
+  const open = new Map(), curve = [];
+  for(let i=0;i<prices.length;i++){
+    const px = prices[i];
+    let inv = 0; open.forEach(q => inv += q*px);
+    const eq = cash + inv;
+    if(eq > peak) peak = eq;
+    const dd = (peak - eq)/peak;
+    if(dd > maxDD) maxDD = dd;
+    if(dd >= 0.15) halted = true;
+    curve.push(eq);
+    if(halted) continue;
+    for(let l=0;l<lvls.length;l++){
+      if(!open.has(l) && px <= lvls[l] && cash >= cap/grids){
+        const amt = (cap/grids)*0.85;
+        open.set(l, amt/px); cash -= amt; trades++;
+      } else if(open.has(l) && l+1 < lvls.length && px >= lvls[l+1]){
+        const q = open.get(l); open.delete(l);
+        const gross = q*px*0.999;
+        cash += gross; trades++; wins++;
+      }
+    }
+  }
+  const finalEq = curve[curve.length-1];
+  return { name, color, finalEq, retPct:((finalEq-cap)/cap)*100, maxDD:maxDD*100, trades, wins, halted, curve };
+}
+
+function runLab(){
+  const sc = document.getElementById('scenario').value;
+  const grids = Number(document.getElementById('grids').value);
+  const prices = genPrices(sc, 240);
+  const specs = [
+    ['arithmetic','#38bdf8'],['geometric','#10b981'],['fibonacci','#f97316'],['volatility_adaptive','#c084fc']
+  ];
+  const results = specs.map(([n,c]) => simStrategy(prices, n, grids, c));
+
+  // Draw Canvas
+  const cv = document.getElementById('eqCanvas'), ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const all = results.flatMap(r=>r.curve);
+  const lo = Math.min(...all), hi = Math.max(...all), span = Math.max(hi-lo, 100);
+  results.forEach(r=>{
+    ctx.strokeStyle = r.color; ctx.lineWidth = 2.4; ctx.beginPath();
+    r.curve.forEach((v,i)=>{
+      const x = 18 + (i/(r.curve.length-1))*(cv.width-36);
+      const y = cv.height-18 - ((v-lo)/span)*(cv.height-36);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  });
+
+  document.getElementById('kpiGrid').innerHTML = results.map(r=>`
+    <div class="card">
+      <h3 style="color:${r.color}">${r.name.toUpperCase()}</h3>
+      <div class="kv"><span>Final Equity</span><strong>$${Math.round(r.finalEq).toLocaleString()}</strong></div>
+      <div class="kv"><span>Total Return</span><strong style="color:${r.retPct>=0?'#34d399':'#fb7185'}">${r.retPct>=0?'+':''}${r.retPct.toFixed(2)}%</strong></div>
+      <div class="kv"><span>Max Drawdown</span><strong>${r.maxDD.toFixed(2)}%</strong></div>
+      <div class="kv"><span>Trades / Circuit Breaker</span><strong>${r.trades} · ${r.halted?'HALTED 🛡️':'OK'}</strong></div>
+    </div>`).join('');
+
+  // Quick 400-path Monte Carlo on top strategy
+  const best = [...results].sort((a,b)=>b.finalEq-a.finalEq)[0];
+  const rets = []; for(let i=1;i<best.curve.length;i++) rets.push((best.curve[i]-best.curve[i-1])/best.curve[i-1]);
+  const rng = seededRng(999), terms = [];
+  for(let p=0;p<400;p++){ let e=10000; for(let b=0;b<240;b++) e*=1+rets[Math.floor(rng()*rets.length)]; terms.push(e); }
+  terms.sort((a,b)=>a-b);
+  const p05=terms[20], p50=terms[200], p95=terms[380], var95=Math.max(0,((10000-p05)/10000)*100);
+  document.getElementById('mcBox').innerHTML = `
+    <h3 style="margin:0 0 8px;color:#38bdf8;">🎲 Bootstrap Monte Carlo Tail-Risk (400 Paths · Top Strategy: ${best.name.toUpperCase()})</h3>
+    <div class="muted">P5 Downside: <strong>$${Math.round(p05).toLocaleString()}</strong> · Median P50: <strong>$${Math.round(p50).toLocaleString()}</strong> · P95 Upside: <strong>$${Math.round(p95).toLocaleString()}</strong> · <strong>VaR (95%): ${var95.toFixed(2)}%</strong></div>`;
+}
+runLab();
+</script>
+</body>
+</html>

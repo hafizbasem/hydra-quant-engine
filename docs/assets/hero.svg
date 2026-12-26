@@ -30,14 +30,14 @@
 
   <!-- Top Eyebrow & Version Pill -->
   <rect x="52" y="38" width="370" height="28" rx="14" fill="rgba(255,255,255,0.05)" stroke="#10B981" stroke-opacity="0.55" stroke-width="1"/>
-  <text x="70" y="56" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.1">PYTHON 3.12+ · ZERO RUNTIME DEPS · QUANT</text>
+  <text x="70" y="56" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.1">PYTHON 3.12+ · ZERO DEPS · LIVE QUANT LAB</text>
 
   <rect x="936" y="38" width="212" height="28" rx="14" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1"/>
-  <text x="1042" y="56" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">v2.5.0 · QUANT</text>
+  <text x="1042" y="56" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">v3.0.0 · FLAGSHIP</text>
 
   <!-- Title & Subtitle -->
   <text x="52" y="128" fill="#F8FAFC" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.9">Hydra Quant Engine</text>
-  <text x="52" y="166" fill="#94A3B8" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="500">4 grid topologies, walk-forward optimizer, Monte Carlo VaR/CVaR, risk-parity allocator &amp; Strategy Lab.</text>
+  <text x="52" y="166" fill="#94A3B8" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="500">4 grid strategies, Monte Carlo VaR, Walk-Forward Optimizer, Flash Crash Stress Lab &amp; Binance Testnet.</text>
 
   <!-- Accent Rule -->
   <rect x="52" y="190" width="260" height="3.5" rx="2" fill="url(#line)"/>
@@ -45,17 +45,17 @@
   <!-- Bottom 3 Telemetry Metric Cards -->
   <g transform="translate(52, 214)">
     <rect width="346" height="72" rx="13" fill="rgba(15,23,42,0.78)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
-    <text x="20" y="32" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="800">4 Strategies</text>
+    <text x="20" y="32" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="800">4 Topologies</text>
     <text x="20" y="54" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="500">Arithmetic · Geometric · Fibonacci · ATR-Adaptive</text>
   </g>
   <g transform="translate(426, 214)">
     <rect width="346" height="72" rx="13" fill="rgba(15,23,42,0.78)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
-    <text x="20" y="32" fill="#38BDF8" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="800">VaR &amp; Walk-Fwd</text>
-    <text x="20" y="54" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="500">Monte Carlo tail risk + out-of-sample split</text>
+    <text x="20" y="32" fill="#38BDF8" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="800">VaR &amp; Stress</text>
+    <text x="20" y="54" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="500">Monte Carlo · Walk-Forward · -28% Flash Crash</text>
   </g>
   <g transform="translate(800, 214)">
     <rect width="348" height="72" rx="13" fill="rgba(15,23,42,0.78)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
-    <text x="20" y="32" fill="#10B981" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="800">0 Deps · CLI</text>
-    <text x="20" y="54" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="500">SVG tearsheets · Strategy Lab · Docker</text>
+    <text x="20" y="32" fill="#10B981" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="800">Live Web Lab</text>
+    <text x="20" y="54" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="500">GitHub Pages Canvas UI · Wheel Release · Docker</text>
   </g>
 </svg>

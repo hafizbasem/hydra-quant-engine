@@ -174,3 +174,23 @@ def test_monte_carlo_walk_forward_and_risk_parity_portfolio(capsys: pytest.Captu
 
     assert cli_main(["portfolio", "--bars", "120"]) == 0
     assert "diversification_ratio" in json.loads(capsys.readouterr().out)
+
+
+def test_crisis_stress_suite_and_binance_dry_run_preview(capsys: pytest.CaptureFixture[str]) -> None:
+    from hydra_quant.exchange import BinanceRestClient
+    from hydra_quant.stress import run_stress_suite
+
+    suite = run_stress_suite(strategy="volatility_adaptive", bars=180)
+    assert len(suite) == 4
+    assert {s.scenario for s in suite} == {"flash_crash", "bear_winter", "volatility_shock", "choppy_sideways"}
+
+    client = BinanceRestClient(api_key="test_key", api_secret="test_secret", testnet=True)
+    preview = client.build_limit_order_preview("BTC/USDT", "BUY", 0.05, 62000.0)
+    assert preview.testnet is True
+    assert preview.signed is True
+    assert "signature=" in preview.query_preview
+    assert preview.endpoint.startswith("https://testnet.binance.vision")
+
+    assert cli_main(["stress", "--strategy", "geometric", "--bars", "160"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert len(out["scenarios"]) == 4
