@@ -185,7 +185,7 @@ prophet==1.1.5
 
 # Natural Language Processing
 nltk==3.8.1
-spacy==3.7.5
+spacy==3.8.21
 textblob==0.18.0
 
 # Geolocation
