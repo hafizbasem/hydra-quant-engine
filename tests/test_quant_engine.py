@@ -142,3 +142,35 @@ def test_cli_backtest_compare_and_scan(capsys: pytest.CaptureFixture[str], tmp_p
     assert cli_main(["backtest", "--bars", "120", "--out", str(tmp_path)]) == 0
     out_bt = json.loads(capsys.readouterr().out)
     assert Path(out_bt["html_tearsheet"]).is_file()
+
+
+def test_monte_carlo_walk_forward_and_risk_parity_portfolio(capsys: pytest.CaptureFixture[str]) -> None:
+    from hydra_quant.montecarlo import run_monte_carlo
+    from hydra_quant.optimizer import walk_forward_optimize
+    from hydra_quant.portfolio import compute_risk_parity_portfolio
+
+    candles = generate_synthetic_candles(bars=200, regime="mean_reverting", seed=42)
+    res = BacktestEngine(BacktestConfig(strategy="geometric")).run(candles)
+
+    mc = run_monte_carlo(res.equity_curve, paths=200, horizon_bars=120, seed=7)
+    assert mc.p05_equity <= mc.p50_equity <= mc.p95_equity
+    assert mc.var_95_pct >= 0.0 and mc.cvar_95_pct >= mc.var_95_pct
+
+    opt = walk_forward_optimize(candles, strategies=("arithmetic", "geometric"), grid_counts=(8, 12), range_pcts=(0.12,))
+    assert len(opt) == 4
+    assert opt[0].composite_score >= opt[-1].composite_score
+
+    assets = {
+        "BTC/USDT": [c.close for c in generate_synthetic_candles(120, 65000.0, "mean_reverting", seed=1)],
+        "ETH/USDT": [c.close for c in generate_synthetic_candles(120, 3400.0, "trending", seed=2)],
+        "SOL/USDT": [c.close for c in generate_synthetic_candles(120, 165.0, "volatile", seed=3)],
+    }
+    alloc = compute_risk_parity_portfolio(assets)
+    assert sum(alloc.weights.values()) == pytest.approx(1.0, abs=1e-3)
+    assert alloc.diversification_ratio >= 1.0
+
+    assert cli_main(["montecarlo", "--paths", "100", "--bars", "120"]) == 0
+    assert "var_95_pct" in json.loads(capsys.readouterr().out)
+
+    assert cli_main(["portfolio", "--bars", "120"]) == 0
+    assert "diversification_ratio" in json.loads(capsys.readouterr().out)

@@ -1,4 +1,4 @@
-"""Command-Line Interface for Hydra Quant Engine."""
+"""Command-Line Interface for Hydra Quant Engine v2.5."""
 
 from __future__ import annotations
 
@@ -14,6 +14,9 @@ from hydra_quant.backtest import (
     load_candles_csv,
 )
 from hydra_quant.dashboard import serve_dashboard
+from hydra_quant.montecarlo import run_monte_carlo
+from hydra_quant.optimizer import walk_forward_optimize
+from hydra_quant.portfolio import compute_risk_parity_portfolio
 from hydra_quant.reporting import export_tearsheet
 from hydra_quant.strategies import STRATEGY_REGISTRY
 
@@ -21,7 +24,7 @@ from hydra_quant.strategies import STRATEGY_REGISTRY
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="hydra-quant",
-        description="Hydra Quant Engine v2.0 — Algorithmic Grid Backtester, Regime Scanner & Dashboard",
+        description="Hydra Quant Engine v2.5 — Quantitative Grid Backtester, Optimizer, Monte Carlo & Portfolio Lab",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -44,6 +47,19 @@ def main(argv: list[str] | None = None) -> int:
     p_scan.add_argument("--regime", choices=["mean_reverting", "trending", "volatile"], default="mean_reverting")
     p_scan.add_argument("--bars", type=int, default=240)
 
+    p_opt = sub.add_parser("optimize", help="Walk-forward hyperparameter search (train/test split)")
+    p_opt.add_argument("--regime", choices=["mean_reverting", "trending", "volatile"], default="mean_reverting")
+    p_opt.add_argument("--bars", type=int, default=360)
+    p_opt.add_argument("--top", type=int, default=5)
+
+    p_mc = sub.add_parser("montecarlo", help="Bootstrap Monte Carlo VaR/CVaR & ruin simulation")
+    p_mc.add_argument("--strategy", choices=list(STRATEGY_REGISTRY.keys()), default="geometric")
+    p_mc.add_argument("--paths", type=int, default=500)
+    p_mc.add_argument("--bars", type=int, default=300)
+
+    p_port = sub.add_parser("portfolio", help="Compute multi-asset inverse-volatility risk-parity weights")
+    p_port.add_argument("--bars", type=int, default=240)
+
     p_dash = sub.add_parser("dashboard", help="Launch local interactive Strategy Lab web dashboard")
     p_dash.add_argument("--host", default="127.0.0.1")
     p_dash.add_argument("--port", type=int, default=8088)
@@ -56,8 +72,30 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "scan":
         candles = generate_synthetic_candles(bars=args.bars, regime=args.regime)
-        sig = analyze_market_regime(candles)
-        print(json.dumps(asdict(sig), indent=2))
+        print(json.dumps(asdict(analyze_market_regime(candles)), indent=2))
+        return 0
+
+    if args.cmd == "optimize":
+        candles = generate_synthetic_candles(bars=args.bars, regime=args.regime)
+        ranked = walk_forward_optimize(candles)[: args.top]
+        print(json.dumps({"regime": args.regime, "top_candidates": [asdict(c) for c in ranked]}, indent=2))
+        return 0
+
+    if args.cmd == "montecarlo":
+        candles = generate_synthetic_candles(bars=args.bars, regime="mean_reverting")
+        res = BacktestEngine(BacktestConfig(strategy=args.strategy)).run(candles)
+        mc = run_monte_carlo(res.equity_curve, paths=args.paths, horizon_bars=args.bars)
+        print(json.dumps(asdict(mc), indent=2))
+        return 0
+
+    if args.cmd == "portfolio":
+        assets = {
+            "BTC/USDT": [c.close for c in generate_synthetic_candles(args.bars, 65000.0, "mean_reverting", seed=11)],
+            "ETH/USDT": [c.close for c in generate_synthetic_candles(args.bars, 3400.0, "trending", seed=22)],
+            "SOL/USDT": [c.close for c in generate_synthetic_candles(args.bars, 165.0, "volatile", seed=33)],
+        }
+        alloc = compute_risk_parity_portfolio(assets)
+        print(json.dumps(asdict(alloc), indent=2))
         return 0
 
     if args.cmd == "compare":
@@ -80,7 +118,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "backtest":
-        candles = load_candles_csv(args.csv) if args.csv else generate_synthetic_candles(bars=args.bars, regime=args.regime)
+        candles = (
+            load_candles_csv(args.csv)
+            if args.csv
+            else generate_synthetic_candles(bars=args.bars, regime=args.regime)
+        )
         cfg = BacktestConfig(
             symbol=args.symbol,
             strategy=args.strategy,
@@ -88,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
             grids=args.grids,
         )
         res = BacktestEngine(cfg).run(candles)
-        summary = {
+        summary: dict[str, object] = {
             "symbol": res.symbol,
             "strategy": res.strategy,
             "final_equity": res.final_equity,

@@ -1,58 +1,61 @@
 <div align="center">
 
-# Hydra Quant Engine v2.0
+<img src="docs/assets/hero.svg" alt="Hydra Quant Engine v2.5 — Quantitative Grid Backtester, Walk-Forward Optimizer & Monte Carlo Risk Lab" width="100%" />
 
-**Zero-dependency Python 3.12+ quantitative grid & algorithmic trading framework featuring 4 grid strategies, 9 pure-Python technical indicators, institutional drawdown circuit breakers, deterministic backtesting, SVG HTML tearsheets, CLI, Docker & live local Strategy Lab.**
+<br />
 
 [![CI Pytest & Ruff](https://github.com/hafizbasem/hydra-quant-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/hafizbasem/hydra-quant-engine/actions/workflows/ci.yml)
+[![Release v2.5.0](https://img.shields.io/badge/Release-v2.5.0-F97316?style=for-the-badge)](https://github.com/hafizbasem/hydra-quant-engine/releases/latest)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Zero Runtime Deps](https://img.shields.io/badge/Runtime_Deps-0_(Pure_Stdlib)-22C55E?style=for-the-badge)](#architecture)
+[![Zero Runtime Deps](https://img.shields.io/badge/Runtime_Deps-0_(Pure_Stdlib)-22C55E?style=for-the-badge)](docs/ARCHITECTURE.md)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
-[![License: MIT](https://img.shields.io/badge/License-MIT-F97316?style=for-the-badge)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-> **Risk Disclaimer:** Provided strictly for quantitative research, deterministic backtesting, and Binance Testnet experimentation. Never deploy live capital without independent risk auditing.
+> **Risk Disclaimer:** Built strictly for quantitative research, deterministic walk-forward backtesting, Monte Carlo tail-risk analysis, and Binance Testnet experimentation. Never deploy live capital without independent risk auditing.
 
 ---
 
-## Core Capabilities
+## Institutional Quantitative Subsystems (v2.5)
 
-| Module | What It Does |
-| :--- | :--- |
-| **`hydra_quant.strategies`** | **4 Algorithmic Grid Engines:** `ArithmeticGridStrategy`, `GeometricGridStrategy`, `FibonacciGridStrategy`, and `VolatilityAdaptiveGridStrategy` (ATR-calibrated band width) |
-| **`hydra_quant.indicators`** | **Pure-Python Indicator Suite:** `SMA`, `EMA`, `RSI(14)`, `MACD`, `Bollinger Bands`, `ATR`, `VWAP`, and annualized `realized_volatility` |
-| **`hydra_quant.risk`** | **Institutional `RiskManager`:** Max Drawdown circuit breaker, portfolio exposure cap, slippage (bps) & maker/taker fee model, plus Half-Kelly position sizing |
-| **`hydra_quant.backtest`** | **Deterministic Event-Driven `BacktestEngine`:** CSV OHLCV loader + synthetic regime generator (`mean_reverting`, `trending`, `volatile`) computing **Sharpe, Sortino, Max Drawdown, Win Rate, Profit Factor, and Equity Curve** |
-| **`hydra_quant.ai_signals`** | **Market Regime Classifier:** Diagnoses `RANGE_BOUND`, `UPTREND_MOMENTUM`, `OVERSOLD_PULLBACK`, or `HIGH_VOLATILITY` and recommends the optimal grid topology |
-| **`hydra_quant.reporting`** | **Standalone SVG HTML Tearsheet & JSON Exporter:** Zero-dependency dark-mode tearsheet with embedded SVG equity curve and trade ledger |
-| **`hydra_quant.dashboard`** | **Built-in Strategy Lab Web UI:** Local HTTP server comparing all 4 strategies live on an interactive HTML5 Canvas equity chart |
+> Full system diagram: [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md)
+
+| Subsystem | Module | Capabilities |
+| :--- | :--- | :--- |
+| **4 Grid Topologies** | [`strategies.py`](src/hydra_quant/strategies.py) | `ArithmeticGrid`, `GeometricGrid`, `FibonacciGrid`, and ATR-calibrated `VolatilityAdaptiveGrid` |
+| **Walk-Forward Optimizer** | [`optimizer.py`](src/hydra_quant/optimizer.py) | Out-of-sample 70/30 train/test grid search with drawdown-penalized anti-overfitting ranking |
+| **Bootstrap Monte Carlo** | [`montecarlo.py`](src/hydra_quant/montecarlo.py) | 500–10,000-path return bootstrap computing `P5 / P50 / P95` equity, **VaR 95%**, **CVaR 95%**, and **Ruin Probability** |
+| **Risk-Parity Portfolio** | [`portfolio.py`](src/hydra_quant/portfolio.py) | Multi-asset inverse-volatility weighting, pairwise Pearson correlation matrix, and Diversification Ratio |
+| **9 Technical Indicators** | [`indicators.py`](src/hydra_quant/indicators.py) | Pure-Python `SMA`, `EMA`, `RSI`, `MACD`, `Bollinger Bands`, `ATR`, `VWAP`, and annualized `realized_volatility` |
+| **Risk Circuit Breakers** | [`risk.py`](src/hydra_quant/risk.py) | Max Drawdown auto-halt, exposure cap, slippage (bps), fee model, and Half-Kelly position sizing |
+| **SVG Tearsheet & Web Lab** | [`reporting.py`](src/hydra_quant/reporting.py) & [`dashboard.py`](src/hydra_quant/dashboard.py) | Standalone dark-mode HTML tearsheets with embedded SVG equity curves + interactive Canvas Strategy Lab |
 
 ---
 
-## Quick Start
+## CLI Command Reference
 
 ```bash
-git clone https://github.com/hafizbasem/hydra-quant-engine.git
-cd hydra-quant-engine
 pip install -e ".[dev]"
-```
 
-### Run CLI Commands
-
-```bash
-# 1. Classify market regime and recommend a strategy
+# 1. Classify market regime & recommend optimal grid topology
 hydra-quant scan --regime volatile --bars 240
 
-# 2. Compare all 4 grid strategies side-by-side
-hydra-quant compare --regime mean_reverting --capital 10000
+# 2. Walk-forward parameter optimization (out-of-sample validated)
+hydra-quant optimize --regime mean_reverting --top 5
 
-# 3. Run backtest and export interactive HTML tearsheet + JSON metrics
+# 3. Bootstrap Monte Carlo VaR 95% / CVaR 95% risk simulation
+hydra-quant montecarlo --strategy geometric --paths 500
+
+# 4. Multi-asset inverse-volatility risk-parity weights & correlations
+hydra-quant portfolio --bars 240
+
+# 5. Run backtest + export standalone SVG HTML tearsheet & JSON metrics
 hydra-quant backtest --strategy volatility_adaptive --out ./reports
 
-# 4. Launch the interactive local Strategy Lab dashboard
+# 6. Launch interactive Strategy Lab web dashboard
 hydra-quant dashboard --port 8088
 ```
 
@@ -60,24 +63,16 @@ hydra-quant dashboard --port 8088
 
 ```bash
 docker compose up --build
-# Visit http://localhost:8088
 ```
 
 ---
 
-## Testing & Linting
+## Verification
 
 ```bash
 ruff check src tests
 pytest -v
 ```
-
----
-
-## Contributing & Security
-
-- Never commit `.env`, exchange keys, or live trading logs.
-- See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md).
 
 ## License
 
