@@ -222,7 +222,7 @@ opentelemetry-instrumentation-fastapi==0.46b0
 
 # Container Orchestration
 docker==7.1.0
-kubernetes==30.1.0
+kubernetes==37.0.3
 
 # Feature Flags
 python-feature-flag==1.2.0
