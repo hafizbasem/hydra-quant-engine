@@ -59,7 +59,7 @@ python-dateutil==2.9.0
 pytz==2024.2
 orjson==3.10.6  # Fast JSON
 ujson==5.10.0
-msgpack==1.0.8
+msgpack==1.2.4
 
 # Performance & Optimization
 uvloop==0.19.0  # Fast event loop
